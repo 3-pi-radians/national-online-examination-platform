@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:noeptest;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+noep:
+  vault:
+    auto-release: false
+  rate-limit:
+    otp-per-mobile: 3
+    otp-per-ip: 1000
+    login-per-ip: 1000
+  seed:
+    enabled: true
+  notification:
+    retry-interval-ms: 3600000
+  mock:
+    identity-store: target/test-mock-provider-identities.json
+    digilocker:
+      client-timeout-ms: 400
+      simulated-timeout-ms: 1200
+    payment:
+      webhook-async: false
+logging:
+  level:
+    org.noep: WARN
