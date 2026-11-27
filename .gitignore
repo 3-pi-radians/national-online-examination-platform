@@ -9,3 +9,7 @@ frontend/dist/
 e2e/node_modules/
 e2e/shots/
 frontend/*.tsbuildinfo
+
+# only README.md is versioned among Markdown files
+*.md
+!README.md
