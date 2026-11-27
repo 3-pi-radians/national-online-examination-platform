@@ -1,0 +1,3 @@
+package org.noep.sa2.vault.data;
+
+public enum StaffRole { EXAM_BODY_ADMIN, QUESTION_SETTER, MODERATOR, TRANSLATOR, PAPER_REVIEWER, KEY_CUSTODIAN }

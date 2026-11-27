@@ -1,0 +1,3 @@
+package org.noep.sa2.vault.data;
+
+public enum PaperStatus { DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, FROZEN, ENCRYPTED, SCHEDULED, RELEASED, SUPERSEDED }
