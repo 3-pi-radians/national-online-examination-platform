@@ -1,0 +1,101 @@
+{
+  "_comment": "SYNTHETIC test identities for the mock UIDAI/DigiLocker providers. Not real people. Only numbers starting 9999 are accepted.",
+  "personas": [
+    {
+      "identityNumber": "999900000001", "name": "Aarav Sharma", "dateOfBirth": "2007-05-14", "gender": "M", "mobile": "9000000001",
+      "scenario": "School leaver - eligible for CUET-UG",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Secondary School Examination (Class X)", "passingYear": 2023, "percentage": 91.20, "issueDate": "2023-05-20", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Senior School Certificate Examination (Class XII) - Science", "passingYear": 2025, "percentage": 86.40, "issueDate": "2025-05-18", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000002", "name": "Priya Verma", "dateOfBirth": "2000-08-22", "gender": "F", "mobile": "9000000002",
+      "scenario": "Graduate - eligible for SSC CGL (zero fee: women exempt)",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Secondary School Examination (Class X)", "passingYear": 2016, "percentage": 88.00, "issueDate": "2016-05-28", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Senior School Certificate Examination (Class XII) - Commerce", "passingYear": 2018, "percentage": 84.50, "issueDate": "2018-05-26", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "University of Delhi", "qualification": "Bachelor of Commerce", "passingYear": 2021, "percentage": 72.50, "issueDate": "2021-09-10", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000003", "name": "Rohan Das", "dateOfBirth": "1988-01-10", "gender": "M", "mobile": "9000000003",
+      "scenario": "Graduate but over the SSC/Bank age limit - Not Eligible",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "West Bengal Board of Secondary Education", "qualification": "Madhyamik Pariksha", "passingYear": 2004, "percentage": 71.00, "issueDate": "2004-06-01", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "West Bengal Council of Higher Secondary Education", "qualification": "Higher Secondary - Science", "passingYear": 2006, "percentage": 68.00, "issueDate": "2006-06-05", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "University of Calcutta", "qualification": "Bachelor of Science", "passingYear": 2010, "percentage": 65.00, "issueDate": "2010-08-12", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000004", "name": "Meera Nair", "dateOfBirth": "2007-11-02", "gender": "F", "mobile": "9000000004",
+      "scenario": "Class XII marksheet not in DigiLocker - Manual Review for CUET-UG",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Kerala Board of Public Examinations", "qualification": "SSLC", "passingYear": 2023, "percentage": 89.00, "issueDate": "2023-05-25", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000005", "name": "Arjun Meena", "dateOfBirth": "2003-02-17", "gender": "M", "mobile": "9000000005",
+      "scenario": "ST graduate with 58% - eligible for Bank PO only via category relaxation; reduced fee",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Board of Secondary Education, Rajasthan", "qualification": "Secondary Examination", "passingYear": 2019, "percentage": 74.00, "issueDate": "2019-06-10", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Board of Secondary Education, Rajasthan", "qualification": "Senior Secondary - Arts", "passingYear": 2021, "percentage": 70.00, "issueDate": "2021-07-01", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "University of Rajasthan", "qualification": "Bachelor of Arts", "passingYear": 2024, "percentage": 58.00, "issueDate": "2024-08-20", "verified": true},
+        {"docType": "CATEGORY_CERTIFICATE", "issuer": "Tehsildar, Jaipur", "qualification": "Scheduled Tribe (ST) certificate", "passingYear": null, "percentage": null, "issueDate": "2022-01-15", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000006", "name": "Sana Khan", "dateOfBirth": "2002-07-30", "gender": "F", "mobile": "9000000006",
+      "scenario": "PwD graduate whose disability certificate cannot be verified - Manual Review",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Secondary School Examination (Class X)", "passingYear": 2018, "percentage": 82.00, "issueDate": "2018-05-29", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Senior School Certificate Examination (Class XII)", "passingYear": 2020, "percentage": 79.00, "issueDate": "2020-07-13", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "Aligarh Muslim University", "qualification": "Bachelor of Science", "passingYear": 2023, "percentage": 74.00, "issueDate": "2023-08-30", "verified": true},
+        {"docType": "PWD_CERTIFICATE", "issuer": "District Medical Board, Lucknow", "qualification": "UDID - Locomotor disability 45%", "passingYear": null, "percentage": null, "issueDate": "2021-03-03", "verified": false}
+      ]
+    },
+    {
+      "identityNumber": "999900000007", "name": "Dev Patel", "dateOfBirth": "2006-01-05", "gender": "M", "mobile": "9000000007",
+      "scenario": "Class XII with 45% - fails CUET-UG minimum percentage",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Gujarat Secondary and Higher Secondary Education Board", "qualification": "SSC", "passingYear": 2022, "percentage": 60.00, "issueDate": "2022-06-06", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Gujarat Secondary and Higher Secondary Education Board", "qualification": "HSC - General", "passingYear": 2024, "percentage": 45.00, "issueDate": "2024-05-09", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000008", "name": "Kavya Reddy", "dateOfBirth": "2001-04-12", "gender": "F", "mobile": "9000000008",
+      "scenario": "OBC engineering graduate - eligible for SSC CGL and Bank PO",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Board of Secondary Education, Telangana", "qualification": "SSC", "passingYear": 2016, "percentage": 93.00, "issueDate": "2016-05-15", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Telangana State Board of Intermediate Education", "qualification": "Intermediate - MPC", "passingYear": 2018, "percentage": 90.00, "issueDate": "2018-04-20", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "Jawaharlal Nehru Technological University, Hyderabad", "qualification": "Bachelor of Technology", "passingYear": 2022, "percentage": 81.30, "issueDate": "2022-09-01", "verified": true},
+        {"docType": "CATEGORY_CERTIFICATE", "issuer": "Mandal Revenue Officer, Hyderabad", "qualification": "OBC (Non-Creamy Layer) certificate", "passingYear": null, "percentage": null, "issueDate": "2025-02-01", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000099", "name": "Provider Error Test", "dateOfBirth": "2000-01-01", "gender": "M", "mobile": "9000000099",
+      "scenario": "UIDAI returns a provider error when an OTP is requested",
+      "uidaiBehaviour": "PROVIDER_ERROR",
+      "documents": []
+    },
+    {
+      "identityNumber": "999900000101", "name": "Ananya Iyer", "dateOfBirth": "1999-09-09", "gender": "F", "mobile": "9000000101",
+      "scenario": "Pre-registered candidate (seed data)",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Secondary School Examination (Class X)", "passingYear": 2015, "percentage": 90.00, "issueDate": "2015-05-28", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Central Board of Secondary Education", "qualification": "Senior School Certificate Examination (Class XII)", "passingYear": 2017, "percentage": 87.00, "issueDate": "2017-05-28", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "University of Madras", "qualification": "Bachelor of Science (Mathematics)", "passingYear": 2020, "percentage": 78.00, "issueDate": "2020-09-15", "verified": true}
+      ]
+    },
+    {
+      "identityNumber": "999900000102", "name": "Vikram Rao", "dateOfBirth": "1997-03-03", "gender": "M", "mobile": "9000000102",
+      "scenario": "Pre-registered OBC candidate who has used all Bank PO attempts (seed data)",
+      "documents": [
+        {"docType": "CLASS_10_MARKSHEET", "issuer": "Karnataka Secondary Education Examination Board", "qualification": "SSLC", "passingYear": 2013, "percentage": 80.00, "issueDate": "2013-05-20", "verified": true},
+        {"docType": "CLASS_12_MARKSHEET", "issuer": "Department of Pre-University Education, Karnataka", "qualification": "PUC - Commerce", "passingYear": 2015, "percentage": 77.00, "issueDate": "2015-05-25", "verified": true},
+        {"docType": "GRADUATION_MARKSHEET", "issuer": "Bangalore University", "qualification": "Bachelor of Commerce", "passingYear": 2019, "percentage": 66.00, "issueDate": "2019-08-30", "verified": true},
+        {"docType": "CATEGORY_CERTIFICATE", "issuer": "Tahsildar, Bengaluru North", "qualification": "OBC (Non-Creamy Layer) certificate", "passingYear": null, "percentage": null, "issueDate": "2024-12-01", "verified": true}
+      ]
+    }
+  ]
+}
