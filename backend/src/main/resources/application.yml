@@ -1,0 +1,124 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: noep-backend
+  profiles:
+    default: dev
+  datasource:
+    url: ${NOEP_DB_URL:jdbc:h2:file:./data/noep;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${NOEP_DB_USER:sa}
+    password: ${NOEP_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+noep:
+  security:
+    # Pepper used to derive the one-way identity hash from the provider's UID token.
+    identity-pepper: ${NOEP_IDENTITY_PEPPER:dev-only-identity-pepper-change-me}
+    session-idle-minutes: ${NOEP_SESSION_IDLE_MINUTES:30}
+    session-absolute-hours: ${NOEP_SESSION_ABSOLUTE_HOURS:8}
+    login-max-failures: 5
+    login-lock-minutes: 15
+  rate-limit:
+    otp-per-mobile: 3
+    otp-per-ip: 10
+    otp-window-minutes: 10
+    login-per-ip: 20
+    login-window-minutes: 15
+  registration:
+    session-ttl-minutes: 30
+  frontend-base-url: ${NOEP_FRONTEND_BASE_URL:http://localhost:5173}
+  seed:
+    enabled: ${NOEP_SEED_ENABLED:true}
+  # ---------------- SA2 paper vault ----------------
+  vault:
+    kms-root-secret: ${NOEP_VAULT_KMS_ROOT_SECRET:dev-only-vault-kms-root-change-me}
+    sa3-ack-secret: ${NOEP_VAULT_SA3_ACK_SECRET:dev-only-sa3-ack-secret}
+    mock-adapters: ${NOEP_VAULT_MOCK_ADAPTERS:true}   # local mock HSM/KMS, SA3 and SA4 receivers
+    max-upload-bytes: 2097152
+    auto-release: true
+  # ---------------- SA4 integration gateway: mock providers ----------------
+  mock:
+    enabled: ${NOEP_MOCK_ENABLED:true}
+    expose-dev-hints: ${NOEP_MOCK_DEV_HINTS:true}
+    # Simulated UIDAI/DigiLocker records of generated sample people (survives restarts)
+    identity-store: ${NOEP_MOCK_IDENTITY_STORE:./data/mock-provider-identities.json}
+    uidai:
+      test-otp: ${NOEP_MOCK_UIDAI_OTP:123456}
+      otp-ttl-seconds: 180
+      max-attempts: 3
+    digilocker:
+      client-timeout-ms: 3000
+      simulated-timeout-ms: 4500
+    payment:
+      key-id: mock_key_dev
+      webhook-secret: ${NOEP_MOCK_PAYMENT_WEBHOOK_SECRET:dev-only-webhook-secret}
+      webhook-url: ${NOEP_MOCK_PAYMENT_WEBHOOK_URL:http://localhost:{port}/api/integrations/payments/webhook}
+      webhook-async: true
+      webhook-delay-ms: 1500
+    notification:
+      failure-rate: 0.0
+
+management:
+  endpoints:
+    enabled-by-default: false
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{requestId:-}] %logger{1} - %msg%n"
+  level:
+    org.noep: INFO
+    org.hibernate.SQL: WARN
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${NOEP_DB_URL:jdbc:postgresql://localhost:5432/noep}
+    username: ${NOEP_DB_USER:noep}
+    password: ${NOEP_DB_PASSWORD:noep}
+
+---
+# Production: mocks, dev hints and demo seed data MUST be off (enforced at startup).
+spring:
+  config:
+    activate:
+      on-profile: prod
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+noep:
+  mock:
+    enabled: false
+    expose-dev-hints: false
+  seed:
+    enabled: false
+  vault:
+    mock-adapters: false
