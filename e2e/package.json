@@ -1,0 +1,8 @@
+{
+  "name": "noep-ui-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser end-to-end test of the NOEP UI using the locally installed Google Chrome (headless).",
+  "scripts": { "test": "node ui-test.mjs" },
+  "devDependencies": { "playwright-core": "1.48.2" }
+}
