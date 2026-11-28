@@ -28,7 +28,7 @@ public class MockSa4EvaluationPlatform implements EvaluationPlatformGateway {
         byte[] key = null;
         byte[] plain = null;
         try {
-            if (!MockSa3DeliveryPlatform.sha256(pkg.ciphertext()).equals(pkg.packageSha256())) {
+            if (!sha256(pkg.ciphertext()).equals(pkg.packageSha256())) {
                 return new ExportReceipt(pkg.exportRef(), false, null, "package hash mismatch", Instant.now());
             }
             key = kms.unwrap(SA4_TRANSPORT_KEY_ALIAS, pkg.transportKeyVersion(), pkg.wrappedExportKey(), pkg.exportRef());
@@ -43,6 +43,14 @@ public class MockSa4EvaluationPlatform implements EvaluationPlatformGateway {
         } finally {
             AesGcmCipher.wipe(key);
             AesGcmCipher.wipe(plain);
+        }
+    }
+
+    static String sha256(byte[] data) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(data));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 }

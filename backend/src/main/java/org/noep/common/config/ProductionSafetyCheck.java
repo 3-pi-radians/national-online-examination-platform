@@ -37,6 +37,8 @@ public class ProductionSafetyCheck {
                 "noep.security.identity-pepper must be set to a real secret in production");
         assertProd(!environment.getProperty("noep.admit-card.secret", "dev-only").startsWith("dev-only"),
                 "noep.admit-card.secret must be set to a real secret in production");
+        assertProd(!environment.getProperty("noep.cbt.edge-root-secret", "dev-only").startsWith("dev-only"),
+                "noep.cbt.edge-root-secret must be set to a real secret in production");
     }
 
     private static void assertProd(boolean ok, String message) {

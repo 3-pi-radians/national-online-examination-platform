@@ -12,7 +12,7 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
 /**
  * Makes the logical application boundaries explicit and enforced:
- * SA1 (candidate portal + exam administration), SA2 (paper vault, strict layers), SA4 (integration gateway).
+ * SA1 (candidate portal + exam administration), SA2 (paper vault, strict layers), SA3 (exam delivery), SA4 (integration gateway).
  */
 @AnalyzeClasses(packages = "org.noep", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
@@ -39,6 +39,31 @@ class ArchitectureTest {
     static final ArchRule sa2UsesOnlyTheSa1Contract = noClasses().that().resideInAPackage("org.noep.sa2..")
             .should().dependOnClassesThat(resideInAPackage("org.noep.sa1..").and(not(resideInAPackage("org.noep.sa1.examconfig.api.."))))
             .because("SA2 never touches SA1 internals or tables: only the published contract org.noep.sa1.examconfig.api");
+
+    @ArchTest
+    static final ArchRule sa2UsesOnlyTheSa3Contract = noClasses().that().resideInAPackage("org.noep.sa2..")
+            .should().dependOnClassesThat(resideInAPackage("org.noep.sa3..").and(not(resideInAPackage("org.noep.sa3.delivery.api.."))))
+            .because("SA2 hands papers and keys to SA3 only through sa3.paper-intake.v1");
+
+    @ArchTest
+    static final ArchRule sa3UsesOnlySa1Contracts = noClasses().that().resideInAPackage("org.noep.sa3..")
+            .should().dependOnClassesThat(resideInAPackage("org.noep.sa1..")
+                    .and(not(resideInAPackage("org.noep.sa1.allocation.api..")))
+                    .and(not(resideInAPackage("org.noep.sa1.examconfig.api.."))))
+            .because("SA3 reads candidates, seats and admit cards only through SA1's published contracts");
+
+    @ArchTest
+    static final ArchRule sa3DoesNotKnowSa2 = noClasses().that().resideInAPackage("org.noep.sa3..")
+            .should().dependOnClassesThat().resideInAPackage("org.noep.sa2..");
+
+    @ArchTest
+    static final ArchRule sa1DoesNotKnowSa3 = noClasses().that().resideInAPackage("org.noep.sa1..")
+            .should().dependOnClassesThat().resideInAPackage("org.noep.sa3..");
+
+    /** The national store is reached from the edge only through the NationalLink port. */
+    @ArchTest
+    static final ArchRule edgeDoesNotUseNationalInternals = noClasses().that().resideInAPackage("org.noep.sa3.delivery.edge..")
+            .should().dependOnClassesThat().resideInAPackage("org.noep.sa3.delivery.cloud..");
 
     /** SA2 is a strict layered architecture: presentation → workflow → domain → security/infrastructure → data. */
     @ArchTest

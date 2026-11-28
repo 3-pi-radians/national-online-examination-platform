@@ -57,6 +57,11 @@ noep:
   admit-card:
     secret: ${NOEP_ADMIT_CARD_SECRET:dev-only-admit-card-secret}   # signs admit-card QR codes
   public-base-url: ${NOEP_PUBLIC_BASE_URL:http://localhost:8080}
+  # ---------------- SA3 exam delivery ----------------
+  cbt:
+    edge-root-secret: ${NOEP_CBT_EDGE_ROOT_SECRET:dev-only-cbt-edge-root-secret}   # mock TPM root for edge storage keys
+    sync-interval-ms: 5000          # edge -> national store-and-forward
+    auto-submit-interval-ms: 10000
   # ---------------- SA2 paper vault ----------------
   vault:
     kms-root-secret: ${NOEP_VAULT_KMS_ROOT_SECRET:dev-only-vault-kms-root-change-me}
