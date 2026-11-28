@@ -21,6 +21,8 @@ import { AdminStaff, AdminStaffDetail, AdminVault } from './pages/admin/AdminSta
 import { AdminCentres, AdminCentreEdit } from './pages/admin/AdminCentres';
 import { AdminAllocation } from './pages/admin/AdminAllocation';
 import { VerifyAdmitCard } from './pages/AdmitCards';
+import { ExamHall, ExamRoom } from './pages/ExamHall';
+import { CentreOps, DeliveryAdmin } from './pages/admin/CentreOps';
 import { StaffApply } from './pages/staff/StaffApply';
 import { StaffDashboard } from './pages/staff/StaffDashboard';
 import { QuestionBank, QuestionDetail, QuestionNew } from './pages/staff/QuestionBank';
@@ -54,6 +56,8 @@ export function App() {
         <Route path="/exams" element={<Exams />} />
         <Route path="/exams/:code" element={<ExamDetail />} />
         <Route path="/dashboard" element={candidate(<Dashboard />)} />
+        <Route path="/exam" element={candidate(<ExamHall />)} />
+        <Route path="/exam/:ref" element={candidate(<ExamRoom />)} />
         <Route path="/applications" element={candidate(<Applications />)} />
         <Route path="/applications/:id" element={candidate(<ApplicationWizard />)} />
         <Route path="/applications/:id/receipt" element={candidate(<ApplicationReceipt />)} />
@@ -79,6 +83,8 @@ export function App() {
         <Route path="/admin/centres/new" element={admin(<AdminCentreEdit />)} />
         <Route path="/admin/centres/:id" element={admin(<AdminCentreEdit />)} />
         <Route path="/admin/allocation" element={admin(<AdminAllocation />)} />
+        <Route path="/admin/centre-ops" element={admin(<CentreOps />)} />
+        <Route path="/admin/delivery" element={admin(<DeliveryAdmin />)} />
         <Route path="/staff/apply" element={<StaffApply />} />
         <Route path="/staff/login" element={<Login staff />} />
         <Route path="/staff" element={staff(<StaffDashboard />)} />

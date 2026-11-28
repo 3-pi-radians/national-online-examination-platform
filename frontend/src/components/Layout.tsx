@@ -30,6 +30,7 @@ export function Layout() {
           </>}
           {session?.role === 'CANDIDATE' && <>
             <NavLink to="/dashboard">Dashboard</NavLink>
+            <NavLink to="/exam">Exam hall</NavLink>
             <NavLink to="/exams">Examinations</NavLink>
             <NavLink to="/applications">My Applications</NavLink>
             <NavLink to="/documents">Documents</NavLink>
@@ -39,14 +40,16 @@ export function Layout() {
           </>}
           {session?.role === 'ADMIN' && <>
             <NavLink to="/admin" end>Overview</NavLink>
-            <NavLink to="/admin/exams">Examinations</NavLink>
-            <NavLink to="/admin/applications">Applications</NavLink>
-            <NavLink to="/admin/reviews">Reviews</NavLink>
+            {can('EXAM_MANAGE') && <NavLink to="/admin/exams">Examinations</NavLink>}
+            {can('APPLICATION_VIEW') && <NavLink to="/admin/applications">Applications</NavLink>}
+            {can('ELIGIBILITY_REVIEW') && <NavLink to="/admin/reviews">Reviews</NavLink>}
             {(can('CENTRE_MANAGE') || can('CENTRE_APPROVE')) && <NavLink to="/admin/centres">Centres</NavLink>}
             {can('ALLOCATION_MANAGE') && <NavLink to="/admin/allocation">Allocation</NavLink>}
-            <NavLink to="/admin/payments">Payments</NavLink>
-            <NavLink to="/admin/notifications">Notifications</NavLink>
-            <NavLink to="/admin/audit">Audit</NavLink>
+            {(can('CBT_INVIGILATE') || can('CBT_MANAGE')) && <NavLink to="/admin/centre-ops">Centre ops</NavLink>}
+            {can('CBT_MANAGE') && <NavLink to="/admin/delivery">Exam delivery</NavLink>}
+            {can('PAYMENT_VIEW') && <NavLink to="/admin/payments">Payments</NavLink>}
+            {can('NOTIFICATION_VIEW') && <NavLink to="/admin/notifications">Notifications</NavLink>}
+            {can('AUDIT_VIEW') && <NavLink to="/admin/audit">Audit</NavLink>}
             {can('STAFF_MANAGE') && <NavLink to="/admin/staff">Staff</NavLink>}
             {can('VAULT_OVERSIGHT') && <NavLink to="/admin/vault">Paper vault</NavLink>}
           </>}

@@ -21,6 +21,8 @@ export function AdminHome() {
     const paid = (pays.data ?? []).filter((o) => o.status === 'PAID');
     tiles.push(['Fees collected', '₹' + (paid.reduce((s, o) => s + o.amountPaise, 0) / 100).toLocaleString('en-IN'), `${paid.length} paid orders`, '/admin/payments']);
   }
+  if (can('CBT_INVIGILATE')) tiles.push(['Centre operations', '→', 'gate check-in and live sessions', '/admin/centre-ops']);
+  if (can('CBT_MANAGE')) tiles.push(['Exam delivery', '→', 'edge servers, papers, uploads', '/admin/delivery']);
   return (
     <>
       <h1>Administration</h1>
