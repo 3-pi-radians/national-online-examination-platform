@@ -218,15 +218,24 @@ function ScheduleRelease({ versionId, examCode, examBody, onDone }: { versionId:
       <p className="small muted">Each centre and shift gets an encrypted bundle under a fresh release key. The key is split into one Shamir share per custodian;
         any {k} of {picked.length || 'n'} shares can rebuild it. Release also needs the scheduled time and SA3's receipt of every bundle.</p>
       {a.feedback}
-      <div className="field-label">Key custodians for {examBody}</div>
-      <div className="chip-picker">{custodians.data!.map((c) => <button type="button" key={c.id} className={`chip ${picked.includes(c.id) ? 'on' : ''}`} aria-pressed={picked.includes(c.id)}
-        onClick={() => setPicked(picked.includes(c.id) ? picked.filter((x) => x !== c.id) : [...picked, c.id])}>{c.name} <span className="mono small">{c.staffCode}</span></button>)}</div>
+      <div className="field-label">Key custodians for {examBody} <span className="muted small">– click to select at least 2 ({picked.length} of {custodians.data!.length} selected)</span></div>
+      <div className="chip-picker">{custodians.data!.map((c) => <button type="button" key={c.id} className={`chip chip-check ${picked.includes(c.id) ? 'on' : ''}`} aria-pressed={picked.includes(c.id)}
+        onClick={() => setPicked(picked.includes(c.id) ? picked.filter((x) => x !== c.id) : [...picked, c.id])}>
+        <span className="chip-box" aria-hidden>{picked.includes(c.id) ? '✓' : ''}</span>{c.name} <span className="mono small">{c.staffCode}</span></button>)}</div>
+      {custodians.data!.length < 2 && <Alert kind="warning">At least two approved key custodians for {examBody} are needed. Ask the system administrator to approve more.</Alert>}
       <div className="grid grid-3">
-        <Field label="Approvals required (k)"><input type="number" min={2} max={Math.max(2, picked.length)} value={k} onChange={(e) => setK(Number(e.target.value))} /></Field>
+        <Field label="Approvals required (k)" hint={picked.length >= 2 ? `${k} of ${picked.length} custodians must approve` : undefined}
+          error={picked.length >= 2 && (k < 2 || k > picked.length) ? `Choose between 2 and ${picked.length}` : undefined}>
+          <input type="number" min={2} max={Math.max(2, picked.length)} value={k} onChange={(e) => setK(Number(e.target.value))} /></Field>
         <Field label="Release not before" hint={first ? `First shift starts ${fmtDate(first)}` : 'No shifts configured in SA1'}><input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
         <Field label="Centres × shifts"><div className="small">{exam.data.configuration.cities.length} centres × {shifts.length} shifts</div></Field>
       </div>
-      <div className="row"><button className="btn" disabled={a.busy || picked.length < 2 || !when} onClick={async () => {
+      {(() => {
+        const why = picked.length < 2 ? 'Select at least two key custodians above.' : k < 2 || k > picked.length ? `Approvals required must be between 2 and ${picked.length}.`
+          : !when ? 'Choose the release time.' : first && new Date(when) > new Date(first) ? 'The release time must be before the first shift.' : null;
+        return why && <p className="small" style={{ color: 'var(--amber)' }}>{why}</p>;
+      })()}
+      <div className="row"><button className="btn" disabled={a.busy || picked.length < 2 || k < 2 || k > picked.length || !when} onClick={async () => {
         const r = await a.run(() => api.post('/api/vault/key-ceremonies', { paperVersionId: versionId, custodianIds: picked, threshold: k, releaseNotBefore: new Date(when).toISOString() }));
         if (r) onDone(); }}>Create bundles and split key</button><button className="link" onClick={onDone}>Cancel</button></div>
     </div>
