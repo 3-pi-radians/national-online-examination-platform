@@ -41,6 +41,7 @@ To start again with a clean database delete `backend/data/` and restart (demo da
 | Exam configuration officer | `examadmin` / `Exam@12345` |
 | Eligibility reviewer | `reviewer` / `Review@12345` |
 | Finance officer (refunds) | `finance` / `Finance@12345` |
+| Centre invigilator (DEL-001, DEL-002) | `invigilator` / `Invig@12345` |
 
 Synthetic identity numbers for **new registrations** (each can register once; the UI lists them in dev mode). Any other 12-digit number starting with `9999` (outside `99990000xxxx`) resolves to a stable, generated sample graduate, so you can register as many new candidates as you like:
 
@@ -82,6 +83,63 @@ The system administrator (`admin`) approves staff under *Admin → Staff*. Seede
 (encrypted, scheduled, 1 of 2 custodian approvals), a reserve paper awaiting review, a manual DA draft, and a
 national mock test that is released automatically about 10 minutes after first start.
 
+### SA1 – M3: examination centres, allocation and admit cards
+
+* **Centres** (*Admin → Centres*): register a centre with its labs and seats per lab. New centres wait for
+  approval (`admin`); only **active** centres receive candidates. Seeded: 8 active centres (Delhi ×2, Mumbai,
+  Pune, Bengaluru, Hyderabad, Kanpur, Chennai) and Kolkata awaiting approval. On a fresh database 12 synthetic
+  GATE-27 candidates with submitted applications are also seeded.
+* **Allocation** (*Admin → Allocation*, `admin` or `examadmin`): pick an exam → **Generate preview** (reserves
+  nothing) → **Confirm** (writes allocations, issues admit cards, notifies candidates; repeating it is harmless).
+  Rule: preferred cities in order → the centre in that city with most free seats → earliest shift with a free
+  seat → first free seat. Optionally, if all preferred cities are full, the nearest city with space
+  (straight-line distance from a built-in city table). Anyone left over goes to the **pending queue**, where an
+  administrator assigns a centre by hand. **Reassign** and **Cancel** need a reason; the old admit card stops
+  verifying. A preview is rejected as stale if centres, seats or applications changed after it was generated.
+* **Admit cards**: PDF with a locally generated QR code. The QR holds only a signed random token; scanning it
+  opens `/verify-admit-card`, which shows whether the card is valid, replaced or revoked. Candidates download
+  their card from the dashboard. Set `NOEP_ADMIT_CARD_SECRET` in production (the app refuses to start in the
+  `prod` profile with the default).
+* **Reports**: allotted list, pending queue, centre utilisation and CSV export on the allocation page.
+
+### SA3 – computer-based exam delivery
+
+* **Try it now** (development mode): *Admin → Exam delivery → Start a practice drill*. A 20-minute exam for Ananya
+  and Vikram starts in about 4 minutes. Its paper goes through the real paper vault: sealed, released by 2 of 3
+  key custodians, and delivered encrypted to the Delhi centres.
+* **Gate check-in** (`invigilator`, *Centre ops*): enter the admit card number or the scanned QR link. The card,
+  centre and reporting window are checked, then identity is confirmed (simulated biometric or a photo-ID check).
+  Attendance is recorded once, late arrivals are flagged, and entry closes after the configured late-entry time.
+* **Candidate** (*Exam hall*): the paper opens only when the shift starts. The timer follows the centre server's
+  clock, so changing the computer's clock does nothing.
+  * Supported question types: single and multiple choice, true/false, fill-in, numerical, matching,
+    assertion–reason and descriptive.
+  * The screen also has a question palette, mark for review, and manual submission with a confirmation step.
+    The exam submits itself automatically when time runs out.
+* **Autosave, local-first:**
+  * Each answer change gets an id and a sequence number. It is written encrypted to the browser (IndexedDB),
+    then sent to the centre edge server, then uploaded to the national server.
+  * The status chip shows *Saving*, *Saved locally*, *Synced with centre server* and *Synced with cloud*.
+  * An older answer event never overwrites a newer one, and repeated events have no effect.
+* **Offline behaviour** (development control: *Simulate internet outage* on *Centre ops*):
+  * Candidates keep answering. Answers and submissions wait at the edge and upload when the link returns.
+  * If the terminal itself is cut off or restarted, unsent answers stay in the browser and are re-sent when
+    the session resumes.
+  * A submission made offline is final at the centre and shown as *upload pending*, never as received
+    nationally.
+* **After submission:** an immutable answer snapshot with its SHA-256 goes to the national server, then to SA4.
+  SA4 is a local stand-in for now; it verifies the hash and returns a receipt.
+* **Invigilator dashboard:** attendance, seat, session state (including interrupted sessions), time left,
+  upload status, incidents and assistance requests. Tab-switch and full-screen-exit events appear as warnings
+  only: they never disqualify anyone, and no answers are shown.
+* **Administrator** (*Exam delivery*): check-in window, late-entry time and proctoring per exam; edge-server
+  status; encrypted papers held at each centre; national submissions with their SA4 status. Extra time can be
+  granted per session through the API.
+* **Production:** set `NOEP_CBT_EDGE_ROOT_SECRET`. The `prod` profile refuses to start with the development value.
+* Browser scenario: `cd e2e && node cbt-walk.mjs` (app on port 8090). It covers check-in, start, answering, an
+  internet outage, an offline terminal, a browser restart and recovery, submission, re-sync and SA4 receipt.
+  Takes about 6 minutes.
+
 ### Development-only mock controls
 
 * **DigiLocker consent screen** (`/mock/digilocker/consent/...`): Allow / Deny, plus “DigiLocker error after
@@ -114,7 +172,7 @@ The same journey is automated twice:
 ## Tests
 
 ```bash
-cd backend && mvn test     # 67 tests: unit + full-stack API tests (H2, real security, mock providers)
+cd backend && mvn test     # 104 tests: unit + full-stack API tests (H2, real security, mock providers)
 ```
 
 | Test class | Covers |
@@ -122,6 +180,9 @@ cd backend && mvn test     # 67 tests: unit + full-stack API tests (H2, real sec
 | `RegistrationFlowTest` | success + NEID, duplicate person, wrong/expired OTP, retry limit, OTP rate limit, invalid/unknown identity, UIDAI error, DigiLocker cancel/error/timeout/forged state, weak password |
 | `AuthSecurityTest` | NEID/e-mail login, lockout, session expiry, logout, unauthenticated access, candidate → admin APIs, RBAC per admin role, cross-candidate access, NEID uniqueness, audit-chain tamper detection |
 | `EligibilityEngineTest` | all rules satisfied, qualification fail, age fail + relaxation, category thresholds, missing / unverifiable documents → manual review, attempt limits, invalid rule packages |
+| `AllocationEngineTest` | first/second/third preference, full cities, nearest-city fallback, no centre / shift / preferences, capacity never exceeded, no seat used twice, shift order, spreading across centres, submission-time priority, determinism, already-taken seats, 20 000-candidate batch |
+| `AllocationApiTest` | centre lifecycle + permissions, preview reserves nothing, confirm + idempotent repeat, stale preview, concurrent confirmations, reassign / cancel / manual assign, admit-card QR verification (valid, replaced, revoked, tampered), candidate view + PDF, CSV export |
+| `CbtDeliveryTest` | QR / card check-in, wrong centre, identity, duplicate and late check-in; bundle integrity, wrong release key, paper locked until start; autosave ids and sequences, duplicate and out-of-order events, recovery after restart, encryption at rest; outage → submit pending → resync → SA4; authoritative timer, extra time, auto-submit, SA4 retry; proctoring warnings, incidents, access rules |
 | `ApplicationFlowTest` | complete journey, closed window / unpublished exam, duplicate application, city-preference validation, ineligible cannot proceed, age + attempt failures, manual review approval, rule-version change, DigiLocker document failures, zero-fee waiver |
 | `PaymentFlowTest` | idempotent orders, failed → retry → success, duplicate webhooks (single charge), receipt, refund, reconciliation, missing callback + status enquiry, pending, forged signature, tampered amount, cancel + retry, idempotency-key reuse |
 | `PaperSelectionTest` | paper required / max / unknown / duplicate, fee per paper, fee reset on change, papers locked after payment |
