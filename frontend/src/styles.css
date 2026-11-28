@@ -224,3 +224,17 @@ pre.json { background: #f8fafc; border: 1px solid var(--line); border-radius: 8p
 .save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
   background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem 1rem; box-shadow: 0 -4px 16px rgba(16,24,40,.08); margin-bottom: 1rem; }
 @media (max-width: 700px) { .save-bar > .small { display: none; } .save-bar { justify-content: flex-end; } .city-list { grid-template-columns: 1fr; } }
+
+/* ---------- SA1-M3 centres and allocation ---------- */
+.preview-box { border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; margin-top: .75rem; background: #f8fafc; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .25rem 0 .5rem; }
+.meter { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: .2rem; }
+.meter > span { display: block; height: 100%; background: var(--green); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; margin: 0; }
+.admit-card { border-left: 4px solid var(--green); }
+.admit-card .kv { margin: .5rem 0; }
+.verify-result { text-align: center; padding: 1.5rem; }
+.verify-result .verify-icon { font-size: 2.5rem; }
+.verify-ok { border-top: 5px solid var(--green); } .verify-bad { border-top: 5px solid var(--red); }
+.nowrap { white-space: nowrap; }

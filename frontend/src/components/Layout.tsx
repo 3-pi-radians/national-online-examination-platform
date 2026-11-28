@@ -42,6 +42,8 @@ export function Layout() {
             <NavLink to="/admin/exams">Examinations</NavLink>
             <NavLink to="/admin/applications">Applications</NavLink>
             <NavLink to="/admin/reviews">Reviews</NavLink>
+            {(can('CENTRE_MANAGE') || can('CENTRE_APPROVE')) && <NavLink to="/admin/centres">Centres</NavLink>}
+            {can('ALLOCATION_MANAGE') && <NavLink to="/admin/allocation">Allocation</NavLink>}
             <NavLink to="/admin/payments">Payments</NavLink>
             <NavLink to="/admin/notifications">Notifications</NavLink>
             <NavLink to="/admin/audit">Audit</NavLink>

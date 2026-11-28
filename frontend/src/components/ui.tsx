@@ -39,6 +39,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 const TONE: Record<string, string> = {
+  ALLOCATED: 'green', VALID: 'green', COMPLETED: 'green', PENDING_APPROVAL: 'amber', FALLBACK: 'amber', PREVIEW: 'blue', DISCARDED: 'grey', REPLACED: 'grey', NOT_YET_ALLOCATED: 'blue', AUTO: 'blue', MANUAL: 'amber',
   ELIGIBLE: 'green', PASS: 'green', PAID: 'green', SUBMITTED: 'green', VERIFIED: 'green', SUCCESS: 'green', SENT: 'green', WAIVED: 'green', APPROVED: 'green', PROCESSED: 'green',
   NOT_ELIGIBLE: 'red', FAIL: 'red', FAILED: 'red', REJECTED: 'red', CANCELLED: 'grey', GAVE_UP: 'red', MISSING: 'amber', UNVERIFIABLE: 'amber',
   UNDER_REVIEW: 'amber', MANUAL_REVIEW: 'amber', PENDING: 'amber', QUEUED: 'amber', CREATED: 'blue', DRAFT: 'blue', DOCUMENTS_FETCHED: 'blue',

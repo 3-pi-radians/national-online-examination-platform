@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MyCentres } from './AdmitCards';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
@@ -110,6 +111,8 @@ export function Dashboard() {
         <div className="stat-tile tone-blue"><span className="stat-num">{underReview}</span><span className="stat-txt">Under review</span></div>
         <div className="stat-tile tone-green"><span className="stat-num">{submitted}</span><span className="stat-txt">Submitted</span></div>
       </div>
+
+      <MyCentres />
 
       <div className="section-head">
         <h2>My applications</h2>
