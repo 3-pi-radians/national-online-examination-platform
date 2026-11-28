@@ -35,12 +35,16 @@ public final class BlueprintValidator {
                 e.add(p + "negative marking applies only to objective question types");
             }
             if (s.attempt() != null && s.attempt() < s.count() && neg.signum() > 0) e.add(p + "optional (attempt N of M) sections cannot use negative marking");
-            if (s.difficulty() != null && !s.difficulty().isEmpty()) {
+            if (s.difficulty() != null && s.difficulty().values().stream().anyMatch(Objects::isNull)) {
+                e.add(p + "difficulty counts must be whole numbers");
+            } else if (s.difficulty() != null && !s.difficulty().isEmpty()) {
                 int sum = s.difficulty().values().stream().mapToInt(Integer::intValue).sum();
                 if (s.difficulty().values().stream().anyMatch(v -> v < 0)) e.add(p + "difficulty counts cannot be negative");
                 if (sum != s.count()) e.add(p + "difficulty distribution adds up to " + sum + " but the section has " + s.count() + " questions");
             }
-            if (s.topics() != null && !s.topics().isEmpty()) {
+            if (s.topics() != null && s.topics().entrySet().stream().anyMatch(t -> t.getValue() == null || t.getKey() == null || t.getKey().isBlank())) {
+                e.add(p + "every topic needs a name and a whole-number count (e.g. Algorithms: 2)");
+            } else if (s.topics() != null && !s.topics().isEmpty()) {
                 int sum = s.topics().values().stream().mapToInt(Integer::intValue).sum();
                 if (s.topics().values().stream().anyMatch(v -> v < 1)) e.add(p + "topic counts must be at least 1");
                 if (sum > s.count()) e.add(p + "topic distribution asks for " + sum + " questions but the section has " + s.count());

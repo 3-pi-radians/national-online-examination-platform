@@ -7,10 +7,10 @@ import { useAction } from './common';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const TYPES = Object.keys(TYPE_LABEL);
 interface Sec { code: string; title: string; instructions: string; subjectCode: string; questionTypes: string[]; count: number; attempt: string;
-  marksPerQuestion: number; negativeMarks: number; easy: string; medium: string; hard: string; topics: string }
+  marksPerQuestion: number; negativeMarks: number; easy: string; medium: string; hard: string; topics: { name: string; count: string }[] }
 
 const blankSection = (i: number): Sec => ({ code: String.fromCharCode(65 + i), title: '', instructions: '', subjectCode: 'GA', questionTypes: ['SINGLE_CORRECT'],
-  count: 5, attempt: '', marksPerQuestion: 1, negativeMarks: 0, easy: '', medium: '', hard: '', topics: '' });
+  count: 5, attempt: '', marksPerQuestion: 1, negativeMarks: 0, easy: '', medium: '', hard: '', topics: [] });
 
 function toSpec(f: any, secs: Sec[]) {
   return {
@@ -19,7 +19,7 @@ function toSpec(f: any, secs: Sec[]) {
       const difficulty: Record<string, number> = {};
       if (s.easy !== '' || s.medium !== '' || s.hard !== '') { difficulty.EASY = Number(s.easy || 0); difficulty.MEDIUM = Number(s.medium || 0); difficulty.HARD = Number(s.hard || 0); }
       const topics: Record<string, number> = {};
-      s.topics.split(';').map((x) => x.trim()).filter(Boolean).forEach((t) => { const [name, n] = t.split(':'); if (name) topics[name.trim()] = Number(n ?? 1); });
+      s.topics.filter((t) => t.name.trim()).forEach((t) => { topics[t.name.trim()] = Math.max(1, Math.round(Number(t.count) || 1)); });
       return { code: s.code, title: s.title, instructions: s.instructions, subjectCode: s.subjectCode, questionTypes: s.questionTypes, count: Number(s.count),
         attempt: s.attempt === '' ? null : Number(s.attempt), marksPerQuestion: Number(s.marksPerQuestion), negativeMarks: Number(s.negativeMarks), difficulty, topics };
     }),
@@ -32,7 +32,7 @@ function fromSpec(spec: any): { f: any; secs: Sec[] } {
     secs: (spec.sections ?? []).map((s: any) => ({ code: s.code, title: s.title, instructions: s.instructions ?? '', subjectCode: s.subjectCode, questionTypes: s.questionTypes,
       count: s.count, attempt: s.attempt ?? '', marksPerQuestion: s.marksPerQuestion, negativeMarks: s.negativeMarks ?? 0,
       easy: s.difficulty?.EASY ?? '', medium: s.difficulty?.MEDIUM ?? '', hard: s.difficulty?.HARD ?? '',
-      topics: Object.entries(s.topics ?? {}).map(([k, v]) => `${k}:${v}`).join('; ') })),
+      topics: Object.entries(s.topics ?? {}).map(([k, v]) => ({ name: k, count: String(v) })) })),
   };
 }
 
@@ -124,9 +124,20 @@ function BlueprintEditor({ exams, existing, spec, onDone }: { exams: any[]; exis
               <input type="number" step="0.01" value={s.negativeMarks} onChange={(e) => upd(i, 'negativeMarks', e.target.value)} aria-label="Negative marks" /></div></Field>
             <Field label="Difficulty E / M / H" hint="Leave empty for no constraint"><div className="row" style={{ flexWrap: 'nowrap' }}>
               <input aria-label="Easy" value={s.easy} onChange={(e) => upd(i, 'easy', e.target.value)} /><input aria-label="Medium" value={s.medium} onChange={(e) => upd(i, 'medium', e.target.value)} /><input aria-label="Hard" value={s.hard} onChange={(e) => upd(i, 'hard', e.target.value)} /></div></Field>
-            <Field label="Topics" hint="Topic:count; Topic:count"><input value={s.topics} onChange={(e) => upd(i, 'topics', e.target.value)} /></Field>
             <Field label="Section instructions"><input value={s.instructions} onChange={(e) => upd(i, 'instructions', e.target.value)} /></Field>
           </div>
+          <div className="field-label">Topic distribution <span className="muted small">(optional – exact number of questions per topic; topics must match the question bank)</span></div>
+          {s.topics.map((t, k) => (
+            <div className="row topic-row" key={k}>
+              <input aria-label={`Topic ${k + 1} name`} placeholder="Topic, e.g. Algorithms" value={t.name}
+                onChange={(e) => upd(i, 'topics', s.topics.map((x, j) => j === k ? { ...x, name: e.target.value } : x))} />
+              <input aria-label={`Topic ${k + 1} questions`} type="number" min={1} value={t.count} style={{ width: 110 }}
+                onChange={(e) => upd(i, 'topics', s.topics.map((x, j) => j === k ? { ...x, count: e.target.value } : x))} />
+              <span className="small muted">questions</span>
+              <button type="button" className="btn btn-sm btn-secondary" aria-label={`Remove topic ${k + 1}`} onClick={() => upd(i, 'topics', s.topics.filter((_, j) => j !== k))}>✕</button>
+            </div>))}
+          <button type="button" className="btn btn-sm btn-secondary" style={{ marginBottom: '.6rem' }} onClick={() => upd(i, 'topics', [...s.topics, { name: '', count: '1' }])}>+ Topic</button>
+          <div className="field-label">Question types</div>
           <div className="chip-picker">{TYPES.map((t) => (
             <button type="button" key={t} className={`chip ${s.questionTypes.includes(t) ? 'on' : ''}`} aria-pressed={s.questionTypes.includes(t)}
               onClick={() => upd(i, 'questionTypes', s.questionTypes.includes(t) ? s.questionTypes.filter((x) => x !== t) : [...s.questionTypes, t])}>{TYPE_LABEL[t]}</button>))}</div>

@@ -43,6 +43,16 @@ class PaperVaultTest extends VaultTestBase {
         assertThat(post("/api/vault/papers/auto", admin, json("blueprintVersionId", bad.at("/versions/0/id").asLong())).expect(422).code())
                 .isEqualTo("BLUEPRINT_INVALID");
 
+        // malformed topic counts (e.g. "Topic:CN") are reported as validation problems, not a server error
+        com.fasterxml.jackson.databind.node.ObjectNode badTopics = mapper.createObjectNode();
+        badTopics.putNull("CN");
+        JsonNode topics = post("/api/vault/blueprints", admin, json("name", "Bad topics", "examCode", "GATE-27", "paperCode", "DA", "template", false,
+                "spec", json("durationMinutes", 90, "totalMarks", 2, "sets", 1, "sections", List.of(json("code", "A", "title", "CS",
+                        "subjectCode", "GA", "questionTypes", List.of("SINGLE_CORRECT"), "count", 2, "marksPerQuestion", 1, "negativeMarks", 0,
+                        "topics", badTopics))))).expect(201).json();
+        assertThat(topics.at("/versions/0/valid").asBoolean()).isFalse();
+        assertThat(topics.at("/versions/0/problems").toString()).contains("whole-number count");
+
         JsonNode huge = post("/api/vault/blueprints", admin, json("name", "Too big", "examCode", "GATE-27", "paperCode", "CS", "template", false,
                 "spec", json("durationMinutes", 60, "totalMarks", 100, "sets", 1, "sections", List.of(json("code", "A", "title", "NAT",
                         "subjectCode", "CS", "questionTypes", List.of("NUMERICAL"), "count", 50, "marksPerQuestion", 2, "negativeMarks", 0))))).expect(201).json();
