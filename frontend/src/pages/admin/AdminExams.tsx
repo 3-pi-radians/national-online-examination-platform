@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api';
 import { useAuth } from '../../auth';
-import { Alert, Badge, ErrorAlert, Field, Spinner, fmtDate, rupees, useLoad } from '../../components/ui';
+import { Alert, Badge, Empty, ErrorAlert, Field, Spinner, fmtDate, rupees, useLoad } from '../../components/ui';
 import type { City, Exam, FeeRuleDto, Paper } from '../../types';
 
 const LANGUAGES = ['English', 'Hindi', 'Assamese', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi', 'Tamil', 'Telugu', 'Urdu'];
@@ -24,30 +24,59 @@ export function AdminExams() {
   const { can } = useAuth();
   const { data, error, loading, reload } = useLoad(() => api.get<Exam[]>('/api/admin/exams'));
   const [err, setErr] = useState<unknown>(null);
+  const [filter, setFilter] = useState<'all' | 'open' | 'published' | 'drafts'>('all');
+  const [q, setQ] = useState('');
+  const [showDrills, setShowDrills] = useState(false);
   if (!can('EXAM_MANAGE')) return <Alert kind="error">You do not have permission to manage examinations.</Alert>;
   if (loading) return <Spinner />;
   const toggle = async (e: Exam) => {
     setErr(null);
     try { await api.post(`/api/admin/exams/${e.id}/${e.published ? 'unpublish' : 'publish'}`); reload(); } catch (x) { setErr(x); }
   };
+  const all = data ?? [];
+  const isDrill = (e: Exam) => e.seriesCode === 'DRILL';
+  const drills = all.filter(isDrill).length;
+  const rows = all.filter((e) => (showDrills || !isDrill(e))
+    && (filter === 'all' || (filter === 'open' && e.applicationOpen) || (filter === 'published' && e.published) || (filter === 'drafts' && !e.published))
+    && (!q || `${e.name} ${e.code} ${e.examBodyName}`.toLowerCase().includes(q.toLowerCase())));
+  const count = (f: typeof filter) => all.filter((e) => !isDrill(e) && (f === 'all' || (f === 'open' && e.applicationOpen) || (f === 'published' && e.published) || (f === 'drafts' && !e.published))).length;
+  const range = (a?: string | null, b?: string | null) => {
+    if (!a || !b) return '—';
+    const da = new Date(a), db = new Date(b);
+    const sameYear = da.getFullYear() === db.getFullYear();
+    const d = (x: Date, y: boolean) => x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) });
+    return `${d(da, !sameYear)} – ${d(db, true)}`;
+  };
   return (
     <>
-      <div className="card-head"><h1>Examinations</h1><Link className="btn" to="/admin/exams/new">+ New examination</Link></div>
+      <div className="card-head"><div><h1>Examinations</h1><p className="muted" style={{ margin: 0 }}>Configure examinations, eligibility rules, fees and papers. Candidates see only published examinations.</p></div>
+        <Link className="btn" to="/admin/exams/new">+ New examination</Link></div>
       <ErrorAlert error={error || err} />
-      <div className="card table-wrap"><table>
-        <thead><tr><th>Examination</th><th>Body</th><th>Window</th><th>Fee</th><th>Rules</th><th>Status</th><th /></tr></thead>
-        <tbody>{(data ?? []).map((e) => (
+      <div className="toolbar">
+        <div className="segmented">{([['all', 'All'], ['open', 'Open now'], ['published', 'Published'], ['drafts', 'Unpublished']] as const).map(([k, l]) =>
+          <button key={k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l} <span className="seg-count">{count(k)}</span></button>)}</div>
+        <div className="row nowrap-row" style={{ alignItems: 'center' }}>
+          {drills > 0 && <label className="small nowrap" style={{ display: 'inline-flex', gap: '.4rem', alignItems: 'center' }}><input type="checkbox" checked={showDrills} onChange={(e) => setShowDrills(e.target.checked)} /> Show practice drills ({drills})</label>}
+          <input className="search" type="search" placeholder="Search name, code or body" aria-label="Search examinations" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+      </div>
+      {rows.length === 0 ? <Empty title="No examinations match" /> : (
+      <div className="card table-wrap exam-table"><table>
+        <thead><tr><th>Examination</th><th>Applications</th><th>Fee</th><th>Rules</th><th>Status</th><th /></tr></thead>
+        <tbody>{rows.map((e) => (
           <tr key={e.id}>
-            <td><b>{e.name}</b><div className="mono small muted">{e.code} · series {e.seriesCode}</div></td>
-            <td className="small">{e.examBodyName}</td>
-            <td className="small">{fmtDate(e.applicationOpenAt, false)} – {fmtDate(e.applicationCloseAt, false)}<div>{e.applicationOpen ? <Badge value="OPEN" /> : <Badge value="CLOSED" />}</div></td>
-            <td>{rupees(e.baseFeePaise)}</td>
-            <td>{e.activeRuleVersion ? `v${e.activeRuleVersion}` : <Badge value="MISSING" label="none" />}</td>
+            <td><Link to={`/admin/exams/${e.id}`} className="exam-link"><b>{e.name}</b></Link>
+              <div className="small muted"><span className="mono">{e.code}</span> · <span title={e.examBodyName}>{e.examBodyCode}</span></div></td>
+            <td className="nowrap"><div className="small">{range(e.applicationOpenAt, e.applicationCloseAt)}</div>
+              <span className={`dot-status ${e.applicationOpen ? 'on' : ''}`}>{e.applicationOpen ? 'Open' : 'Closed'}</span></td>
+            <td className="nowrap">{e.baseFeePaise ? rupees(e.baseFeePaise) : <span className="muted">Free</span>}</td>
+            <td>{e.activeRuleVersion ? <span className="small">v{e.activeRuleVersion}</span> : <Badge value="MISSING" label="none" />}</td>
             <td>{e.published ? <Badge value="APPROVED" label="Published" /> : <Badge value="DRAFT" label="Unpublished" />}</td>
-            <td className="row"><Link className="btn btn-sm btn-secondary" to={`/admin/exams/${e.id}`}>Edit</Link>
-              <button className="btn btn-sm btn-secondary" onClick={() => toggle(e)}>{e.published ? 'Unpublish' : 'Publish'}</button></td>
+            <td className="nowrap actions-cell">
+              <Link className="btn btn-sm btn-secondary" to={`/admin/exams/${e.id}`}>Edit</Link>
+              <button className={`btn btn-sm ${e.published ? 'btn-secondary' : ''}`} onClick={() => toggle(e)}>{e.published ? 'Unpublish' : 'Publish'}</button></td>
           </tr>))}</tbody>
-      </table></div>
+      </table></div>)}
     </>
   );
 }
