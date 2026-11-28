@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/exams", "/api/exams/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/integrations/payments/webhook").permitAll()
                 .requestMatchers("/mock-gateway/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/admit-cards/verify").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/staff/**", "/api/vault/**").hasRole("STAFF")

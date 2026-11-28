@@ -26,4 +26,6 @@ public interface ExamApplicationRepository extends JpaRepository<ExamApplication
                                                         ApplicationStatus status, Long excludeId);
 
     Optional<ExamApplication> findByDedupeKey(String dedupeKey);
+
+    List<ExamApplication> findByExamIdOrderByIdAsc(Long examId);
 }

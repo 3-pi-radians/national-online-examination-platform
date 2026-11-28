@@ -58,6 +58,8 @@ public class ExamConfigService {
         e.getLanguages().size();
         e.getRequiredDocuments().size();
         e.getFeeRules().size();
+        e.getShifts().size();
+        e.getPapers().size();
         return e;
     }
 

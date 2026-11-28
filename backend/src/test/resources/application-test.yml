@@ -10,6 +10,7 @@ noep:
     login-per-ip: 1000
   seed:
     enabled: true
+    allocation-sample-candidates: 0
   notification:
     retry-interval-ms: 3600000
   mock:

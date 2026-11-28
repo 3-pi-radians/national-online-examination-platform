@@ -53,6 +53,10 @@ noep:
   frontend-base-url: ${NOEP_FRONTEND_BASE_URL:http://localhost:5173}
   seed:
     enabled: ${NOEP_SEED_ENABLED:true}
+  # ---------------- SA1 centres and admit cards ----------------
+  admit-card:
+    secret: ${NOEP_ADMIT_CARD_SECRET:dev-only-admit-card-secret}   # signs admit-card QR codes
+  public-base-url: ${NOEP_PUBLIC_BASE_URL:http://localhost:8080}
   # ---------------- SA2 paper vault ----------------
   vault:
     kms-root-secret: ${NOEP_VAULT_KMS_ROOT_SECRET:dev-only-vault-kms-root-change-me}

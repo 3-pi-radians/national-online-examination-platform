@@ -35,6 +35,8 @@ public class ProductionSafetyCheck {
         assertProd(!props.seed().enabled(), "noep.seed.enabled must be false in production");
         assertProd(!props.security().identityPepper().startsWith("dev-only"),
                 "noep.security.identity-pepper must be set to a real secret in production");
+        assertProd(!environment.getProperty("noep.admit-card.secret", "dev-only").startsWith("dev-only"),
+                "noep.admit-card.secret must be set to a real secret in production");
     }
 
     private static void assertProd(boolean ok, String message) {
