@@ -42,6 +42,7 @@ To start again with a clean database delete `backend/data/` and restart (demo da
 | Eligibility reviewer | `reviewer` / `Review@12345` |
 | Finance officer (refunds) | `finance` / `Finance@12345` |
 | Centre invigilator (DEL-001, DEL-002) | `invigilator` / `Invig@12345` |
+| SA4 evaluation team (password `Eval@12345`) | `evaladmin`, `evaluator1` (all exams), `evaluator2` (GATE-27 only), `moderator1`, `expert1`, `grievance1`, `official1` |
 
 Synthetic identity numbers for **new registrations** (each can register once; the UI lists them in dev mode). Any other 12-digit number starting with `9999` (outside `99990000xxxx`) resolves to a stable, generated sample graduate, so you can register as many new candidates as you like:
 
@@ -140,6 +141,46 @@ national mock test that is released automatically about 10 minutes after first s
   internet outage, an offline terminal, a browser restart and recovery, submission, re-sync and SA4 receipt.
   Takes about 6 minutes.
 
+### SA4 – evaluation, results and grievances
+
+* **Answer sheets** reach SA4 from exam delivery (contract `sa4.answer-sheet-intake.v1`).
+  * The SHA-256 is verified, each session is stored once, and incomplete or inconsistent snapshots are kept as
+    *invalid*. A sheet waits until its answer key arrives.
+* **Answer keys** come from the paper vault after the examination, together with the question papers (contract
+  `sa4.answer-key-intake.v1`). Every revision becomes a new key version.
+* **Automatic evaluation** covers single and multiple choice, true/false, numerical (with tolerance), fill-in,
+  matching and assertion–reason.
+  * Negative marking applies to wrong attempts, and "attempt any N" sections count only the first N attempted.
+  * Every question gets an evaluation record.
+* **Descriptive answers** are assigned to evaluators within their examinations (one by one, or with auto-assign).
+  * Marking is blind (no candidate identity), with the model answer and rubric shown.
+  * Moderation approves or changes marks, and every change needs a reason. Original and revised marks are both
+    kept in the marks history.
+* **Answer keys and challenges:**
+  * A provisional key is published with a challenge deadline. Candidates challenge questions, with an optional
+    PDF or image.
+  * A subject expert recommends a decision (a corrected key, or dropping the question for everyone), and the
+    evaluation administrator decides.
+  * Publishing the final key creates a new version and re-marks every affected sheet.
+* **Results:**
+  * Normalisation is configurable per examination: none, percentile per shift, or z-score across shifts. Raw and
+    normalised marks are stored separately.
+  * Tie-break rules are configurable, and cutoffs are set per category with optional section cutoffs.
+  * A readiness check lists what still blocks results. Results are then generated, approved and published as
+    numbered versions; candidates see nothing before publication.
+  * If marks change after publication, the result is marked stale and a revised version (with a note) supersedes
+    it. Candidates download a PDF scorecard.
+* **Grievances** move through submitted, under review, information required, then resolved or rejected.
+  * Internal remarks stay hidden from the candidate.
+  * "Marks revised" can only be recorded after a moderator has revised the sheet, quoting the grievance
+    reference. That change leads to a revised result.
+* **Team:** a system administrator creates evaluation accounts and sets roles and examination scopes. Changes go
+  through SA1's directory contract and are audited.
+* **Try it:** start a practice drill (at least 15 minutes) and let both candidates finish. After it ends, open
+  *Evaluation → Answer keys & challenges → Fetch drill answer key from vault (dev)*, then work through the tabs.
+* Acceptance scenario over HTTP: `cd e2e && node sa4-lifecycle.mjs` (app on port 8090, about 20 minutes). It runs
+  the full lifecycle from check-in to the revised result and audit trail.
+
 ### Development-only mock controls
 
 * **DigiLocker consent screen** (`/mock/digilocker/consent/...`): Allow / Deny, plus “DigiLocker error after
@@ -172,7 +213,7 @@ The same journey is automated twice:
 ## Tests
 
 ```bash
-cd backend && mvn test     # 104 tests: unit + full-stack API tests (H2, real security, mock providers)
+cd backend && mvn test     # 117 tests: unit + full-stack API tests (H2, real security, mock providers)
 ```
 
 | Test class | Covers |
@@ -183,6 +224,8 @@ cd backend && mvn test     # 104 tests: unit + full-stack API tests (H2, real se
 | `AllocationEngineTest` | first/second/third preference, full cities, nearest-city fallback, no centre / shift / preferences, capacity never exceeded, no seat used twice, shift order, spreading across centres, submission-time priority, determinism, already-taken seats, 20 000-candidate batch |
 | `AllocationApiTest` | centre lifecycle + permissions, preview reserves nothing, confirm + idempotent repeat, stale preview, concurrent confirmations, reassign / cancel / manual assign, admit-card QR verification (valid, replaced, revoked, tampered), candidate view + PDF, CSV export |
 | `CbtDeliveryTest` | QR / card check-in, wrong centre, identity, duplicate and late check-in; bundle integrity, wrong release key, paper locked until start; autosave ids and sequences, duplicate and out-of-order events, recovery after restart, encryption at rest; outage → submit pending → resync → SA4; authoritative timer, extra time, auto-submit, SA4 retry; proctoring warnings, incidents, access rules |
+| `EvaluationDomainTest` | every objective type, negative marking, dropped questions, "attempt any N", normalisation methods, tie-breaks and shared ranks |
+| `EvaluationLifecycleTest` | sheet integrity, duplicates and invalid sheets, auto-evaluation, scoped assignment, blind marking, moderation with reasons and history, provisional/final keys, challenges and recalculation, cutoffs and merit lists, approval and publication rights, scorecards, revisions, grievances, team management and audit |
 | `ApplicationFlowTest` | complete journey, closed window / unpublished exam, duplicate application, city-preference validation, ineligible cannot proceed, age + attempt failures, manual review approval, rule-version change, DigiLocker document failures, zero-fee waiver |
 | `PaymentFlowTest` | idempotent orders, failed → retry → success, duplicate webhooks (single charge), receipt, refund, reconciliation, missing callback + status enquiry, pending, forged signature, tampered amount, cancel + retry, idempotency-key reuse |
 | `PaperSelectionTest` | paper required / max / unknown / duplicate, fee per paper, fee reset on change, papers locked after payment |
