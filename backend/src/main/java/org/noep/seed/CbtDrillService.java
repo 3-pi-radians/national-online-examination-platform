@@ -73,6 +73,7 @@ public class CbtDrillService {
     private final PaperService papers;
     private final VaultService vault;
     private final ReleaseService releases;
+    private final AnswerKeyExportService exports;
     private final StaffRepository staff;
     private final StaffPrincipalResolver staffResolver;
     private final ObjectMapper mapper;
@@ -80,7 +81,7 @@ public class CbtDrillService {
 
     public synchronized Map<String, Object> createDrill(int startsInMinutes, int durationMinutes) {
         if (startsInMinutes < 3 || startsInMinutes > 60) throw ApiException.badRequest("INVALID_DRILL", "Start the drill in 3–60 minutes");
-        if (durationMinutes < 5 || durationMinutes > 120) throw ApiException.badRequest("INVALID_DRILL", "Drill duration must be 5–120 minutes");
+        if (durationMinutes < 15 || durationMinutes > 120) throw ApiException.badRequest("INVALID_DRILL", "Drill duration must be 15–120 minutes (papers are at least 15 minutes long)");
         Instant start = Instant.now().plus(Duration.ofMinutes(startsInMinutes)).truncatedTo(ChronoUnit.MINUTES).plus(Duration.ofMinutes(1));
         return createAt(start, durationMinutes, start.minus(Duration.ofMinutes(1)));
     }
@@ -140,7 +141,7 @@ public class CbtDrillService {
         // ---------------- SA2: paper through the vault, ceremony, distribution to SA3
         examRefs.syncAsSystem(code);
         BlueprintService.BlueprintView bp = as("examadmin.gate", () -> blueprints.create(new BlueprintService.SaveRequest(
-                "Practice drill " + code, code, code, false, json(SPEC.replace("\"durationMinutes\": 20", "\"durationMinutes\": " + duration)))));
+                "Practice drill " + code, code, code, false, json(SPEC.replace("\"durationMinutes\": 20", "\"durationMinutes\": " + Math.max(15, duration))))));
         PaperService.PaperDetail paper = as("examadmin.gate", () -> papers.autoAssemble(new PaperService.AutoRequest(bp.versions().get(0).id(),
                 "Practice drill " + code, now.toEpochMilli() % 1000)));
         Long pv = paper.versions().get(0).id();
@@ -167,6 +168,19 @@ public class CbtDrillService {
         out.put("examId", v.id());
         out.put("bundles", ceremony.bundles().size());
         return out;
+    }
+
+    /** Exports the drill's answer key from the paper vault to evaluation (SA4); only after the exam has ended. */
+    public synchronized Map<String, Object> exportAnswerKey(String examCode) {
+        SecurityContext outer = SecurityContextHolder.getContext();
+        try {
+            Long versionId = as("examadmin.gate", () -> papers.list(null, examCode, 0, 5).items().stream().findFirst()
+                    .map(PaperService.PaperSummary::latestVersionId).orElseThrow(() -> ApiException.notFound("Paper for " + examCode)));
+            AnswerKeyExportService.ExportView v = as("examadmin.gate", () -> exports.export(versionId));
+            return Map.of("examCode", examCode, "exportRef", v.exportRef(), "status", v.status());
+        } finally {
+            SecurityContextHolder.setContext(outer);
+        }
     }
 
     private String uniqueCode(String base) {

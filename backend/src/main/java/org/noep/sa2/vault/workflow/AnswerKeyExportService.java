@@ -67,6 +67,13 @@ public class AnswerKeyExportService {
             AesGcmCipher.wipe(plain);
         }
         pkg.put("revision", revision);
+        // the question papers travel with the keys so that candidates can review questions when keys are published
+        ArrayNode paperDocs = pkg.putArray("papers");
+        for (String set : sets) {
+            byte[] paper = vault.decrypt(vault.latestObject(v.getId(), VaultObjectType.QUESTION_PAPER, set));
+            paperDocs.add(VaultJson.read(paper));
+            AesGcmCipher.wipe(paper);
+        }
         final int rev = revision;
         if (exports.findByPaperVersionIdOrderByRevisionNoAsc(v.getId()).stream()
                 .anyMatch(e -> e.getRevisionNo() == rev && !"REJECTED".equals(e.getStatus()))) {

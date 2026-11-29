@@ -19,6 +19,12 @@ public class CbtDrillController {
 
     public record DrillRequest(Integer startsInMinutes, Integer durationMinutes) {}
 
+    @PreAuthorize("hasAuthority('PERM_EVAL_MANAGE')")
+    @PostMapping("/api/admin/eval/dev/export-key")
+    public Map<String, Object> exportKey(@RequestParam String exam) {
+        return drills.exportAnswerKey(exam);
+    }
+
     @PreAuthorize("hasAuthority('PERM_CBT_MANAGE')")
     @PostMapping("/api/admin/cbt/dev/drill")
     public Map<String, Object> drill(@RequestBody(required = false) DrillRequest r) {

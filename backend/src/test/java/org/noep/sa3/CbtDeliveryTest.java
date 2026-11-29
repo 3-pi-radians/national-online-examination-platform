@@ -11,7 +11,7 @@ import org.noep.sa1.allocation.AdmitCardRepository;
 import org.noep.sa1.allocation.AdmitCardService;
 import org.noep.sa2.vault.workflow.ReleaseService;
 import org.noep.sa3.delivery.api.PaperIntakeApi;
-import org.noep.sa3.delivery.cloud.MockSa4EvaluationReceiver;
+
 import org.noep.sa3.delivery.cloud.NationalStore;
 import org.noep.sa3.delivery.edge.EdgeSyncService;
 import org.noep.sa3.delivery.edge.SubmissionService;
@@ -38,7 +38,7 @@ class CbtDeliveryTest extends ApiTestBase {
     @Autowired EdgeSyncService sync;
     @Autowired SubmissionService submissions;
     @Autowired NationalStore national;
-    @Autowired MockSa4EvaluationReceiver sa4;
+    @Autowired org.noep.sa3.delivery.cloud.Sa4EvaluationAdapter sa4;
     @Autowired PaperIntakeApi intake;
 
     static final String ANANYA = "ananya.iyer@noep.test", VIKRAM = "vikram.rao@noep.test";
@@ -48,7 +48,7 @@ class CbtDeliveryTest extends ApiTestBase {
     void setUp() throws Exception {
         invigilator = adminLogin("invigilator", "Invig@12345");
         admin = adminLogin("admin", "Admin@12345");
-        sa4.setAvailable(true);
+        sa4.simulateOutage(false);
     }
 
     @AfterEach
@@ -288,7 +288,7 @@ class CbtDeliveryTest extends ApiTestBase {
         assertThat(count("select count(*) from cbt_cloud_answer_event where session_ref = ?", ref)).isEqualTo(5);
         assertThat(get("/api/candidates/me/cbt/sessions/" + ref + "/receipt", token).expect(200).text("cloudStatus")).isEqualTo("SYNCED");
         assertThat(jdbc.queryForObject("select sa4_status from cbt_cloud_submission where session_ref = ?", String.class, ref)).isEqualTo("DELIVERED");
-        assertThat(sa4.holds(ref)).isTrue();
+        assertThat(count("select count(*) from ev_answer_sheet where session_ref = ?", ref)).isEqualTo(1);
 
         // the snapshot is immutable and self-verifying
         String snap = jdbc.queryForObject("select snapshot_json from cbt_snapshot s join cbt_session x on x.id = s.session_id where x.session_ref = ?",
@@ -318,7 +318,7 @@ class CbtDeliveryTest extends ApiTestBase {
         assertThat(Instant.parse(hb.get("endsAt").asText())).isEqualTo(before.plus(Duration.ofMinutes(10)));
 
         // the deadline passes (simulated by moving it into the past) → automatic submission
-        sa4.setAvailable(false);
+        sa4.simulateOutage(true);
         jdbc.update("update cbt_session set ends_at = ? where session_ref = ?", java.sql.Timestamp.from(Instant.now().minusSeconds(120)), ref);
         submissions.autoSubmitDue();
         JsonNode rc = get("/api/candidates/me/cbt/sessions/" + ref + "/receipt", token).expect(200).json();
@@ -326,7 +326,7 @@ class CbtDeliveryTest extends ApiTestBase {
         assertThat(rc.get("answered").asInt()).isEqualTo(1);
         sync.syncAll();
         assertThat(jdbc.queryForObject("select sa4_status from cbt_cloud_submission where session_ref = ?", String.class, ref)).isEqualTo("PENDING");
-        sa4.setAvailable(true);
+        sa4.simulateOutage(false);
         national.retrySa4();
         assertThat(jdbc.queryForObject("select sa4_status from cbt_cloud_submission where session_ref = ?", String.class, ref)).isEqualTo("DELIVERED");
     }

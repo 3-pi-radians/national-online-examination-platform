@@ -27,8 +27,23 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("org.noep.sa1..", "org.noep.sa2..", "org.noep.sa4.gateway.mock..");
 
     @ArchTest
-    static final ArchRule sa4DoesNotKnowSa1OrSa2 = noClasses().that().resideInAPackage("org.noep.sa4..")
-            .should().dependOnClassesThat().resideInAnyPackage("org.noep.sa1..", "org.noep.sa2..");
+    static final ArchRule gatewayDoesNotKnowApplications = noClasses().that().resideInAPackage("org.noep.sa4.gateway..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.noep.sa1..", "org.noep.sa2..", "org.noep.sa3..", "org.noep.sa4.evaluation..");
+
+    @ArchTest
+    static final ArchRule sa4UsesOnlySa1Contracts = noClasses().that().resideInAPackage("org.noep.sa4.evaluation..")
+            .should().dependOnClassesThat(resideInAPackage("org.noep.sa1..").and(not(resideInAPackage("org.noep.sa1.candidate.api..")))
+                    .and(not(resideInAPackage("org.noep.sa1.admin.api.."))))
+            .because("SA4 reads candidates and staff accounts only through SA1's published contracts");
+
+    @ArchTest
+    static final ArchRule sa4DoesNotKnowSa2OrSa3 = noClasses().that().resideInAPackage("org.noep.sa4.evaluation..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.noep.sa2..", "org.noep.sa3..")
+            .because("answer keys and answer sheets arrive through SA4's own intake contracts");
+
+    @ArchTest
+    static final ArchRule othersUseOnlySa4Contracts = noClasses().that().resideInAnyPackage("org.noep.sa1..", "org.noep.sa2..", "org.noep.sa3..")
+            .should().dependOnClassesThat(resideInAPackage("org.noep.sa4.evaluation..").and(not(resideInAPackage("org.noep.sa4.evaluation.api.."))));
 
     @ArchTest
     static final ArchRule sa1DoesNotKnowSa2 = noClasses().that().resideInAPackage("org.noep.sa1..")
