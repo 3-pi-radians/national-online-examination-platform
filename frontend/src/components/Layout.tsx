@@ -31,6 +31,7 @@ export function Layout() {
           {session?.role === 'CANDIDATE' && <>
             <NavLink to="/dashboard">Dashboard</NavLink>
             <NavLink to="/exam">Exam hall</NavLink>
+            <NavLink to="/results">Results</NavLink>
             <NavLink to="/exams">Examinations</NavLink>
             <NavLink to="/applications">My Applications</NavLink>
             <NavLink to="/documents">Documents</NavLink>
@@ -47,6 +48,7 @@ export function Layout() {
             {can('ALLOCATION_MANAGE') && <NavLink to="/admin/allocation">Allocation</NavLink>}
             {(can('CBT_INVIGILATE') || can('CBT_MANAGE')) && <NavLink to="/admin/centre-ops">Centre ops</NavLink>}
             {can('CBT_MANAGE') && <NavLink to="/admin/delivery">Exam delivery</NavLink>}
+            {['EVAL_MANAGE', 'EVAL_MARK', 'EVAL_MODERATE', 'CHALLENGE_REVIEW', 'GRIEVANCE_HANDLE', 'RESULT_PUBLISH', 'RESULT_VIEW'].some(can) && <NavLink to="/admin/evaluation">Evaluation</NavLink>}
             {can('PAYMENT_VIEW') && <NavLink to="/admin/payments">Payments</NavLink>}
             {can('NOTIFICATION_VIEW') && <NavLink to="/admin/notifications">Notifications</NavLink>}
             {can('AUDIT_VIEW') && <NavLink to="/admin/audit">Audit</NavLink>}

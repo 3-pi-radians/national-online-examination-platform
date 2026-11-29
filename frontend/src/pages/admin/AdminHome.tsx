@@ -23,6 +23,7 @@ export function AdminHome() {
   }
   if (can('CBT_INVIGILATE')) tiles.push(['Centre operations', '→', 'gate check-in and live sessions', '/admin/centre-ops']);
   if (can('CBT_MANAGE')) tiles.push(['Exam delivery', '→', 'edge servers, papers, uploads', '/admin/delivery']);
+  if (['EVAL_MANAGE', 'EVAL_MARK', 'EVAL_MODERATE', 'CHALLENGE_REVIEW', 'GRIEVANCE_HANDLE', 'RESULT_PUBLISH', 'RESULT_VIEW'].some(can)) tiles.push(['Evaluation and results', '→', 'marking, answer keys, results, grievances', '/admin/evaluation']);
   return (
     <>
       <h1>Administration</h1>
